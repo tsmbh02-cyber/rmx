@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plainday admin</title>
+<style>
+:root{--bg:#f7f6f3;--surface:#eceae5;--card:#fff;--ink:#26282b;--mute:#6d6f72;--line:#dedbd4;--accent:#a87f3f;--on-ink:#f7f6f3;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1d1f;--surface:#2a2b2e;--card:#242527;--ink:#efede8;--mute:#9a9b9e;--line:#38393c;--accent:#cfa662;--on-ink:#1c1d1f;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:0 auto;padding:14px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar h1{font-size:18px;margin:0 auto 0 0;letter-spacing:-.02em}
+.b{padding:9px 16px;border-radius:999px;border:0;background:var(--ink);color:var(--on-ink);font-weight:600}
+.b.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.b:disabled{opacity:.4;cursor:default}
+.mute{color:var(--mute)}.pad{padding:24px}
+main{max-width:980px;margin:0 auto;padding:20px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button{padding:8px 16px;border-radius:999px;border:0;background:var(--surface)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--on-ink)}
+.tool{display:flex;gap:10px;margin-bottom:12px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.panel{background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.row{display:grid;grid-template-columns:48px 1fr 140px 90px auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.tb{width:48px;height:48px;border-radius:10px;background:var(--surface);overflow:hidden}.tb img{width:100%;height:100%;object-fit:cover;display:block}
+.act{display:flex;gap:6px}.act button,.crow2 button,.crow button{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent}
+.crow2{display:grid;grid-template-columns:1fr 120px auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.row{grid-template-columns:48px 1fr auto}.hm{display:none}}
+dialog{border:0;border-radius:20px;padding:0;width:min(760px,calc(100% - 20px));max-height:calc(100% - 20px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0007}
+form{padding:22px;display:grid;gap:14px}
+form h2{margin:0;font-size:22px}
+label.l{display:grid;gap:6px;font-weight:600;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+.pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pic{position:relative;width:84px;height:84px;border-radius:12px;overflow:hidden;background:var(--surface)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic button{position:absolute;top:4px;width:22px;height:22px;border-radius:50%;border:0;background:#000a;color:#fff;line-height:1;padding:0}
+.pic button[data-a="rm"]{right:4px}.pic .st{left:4px}
+.pic em{position:absolute;left:0;right:0;bottom:0;background:#000a;color:#fff;font-size:11px;text-align:center;font-style:normal}
+.crow{display:grid;grid-template-columns:1fr 48px auto auto;gap:8px;align-items:center;padding:12px;background:var(--card);border-radius:12px;border:1px solid var(--line);margin-top:8px}
+.crow .pics{grid-column:1/-1;margin:0}.crow input[type=color]{padding:2px;height:40px}
+.file{padding:6px 12px;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.foot{display:flex;gap:10px;justify-content:flex-end}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>Plainday admin</h1>
+  <span class="mute" id="st">Not connected</span>
+  <button class="b g" id="conn">Connect site folder</button>
+  <button class="b" id="save" disabled>Save to site</button>
+</div></header>
+<main>
+  <p class="mute" id="warn" hidden>This browser can’t write to folders directly (use Chrome or Edge on a computer). You can still edit, then press Save to download products.js and the images, and copy them into your site folder.</p>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="prod">Products <span id="n"></span></button><button role="tab" aria-selected="false" data-t="cats">Categories</button></div>
+  <section id="prod">
+    <div class="tool"><input id="s" type="search" placeholder="Search products"><button class="b" id="add" style="white-space:nowrap">Add product</button></div>
+    <div class="panel" id="list"></div>
+  </section>
+  <section id="cats" hidden>
+    <div class="tool"><input id="newcat" placeholder="New category name"><button class="b" id="addcat" style="white-space:nowrap">Add category</button></div>
+    <div class="panel" id="clist"></div>
+  </section>
+</main>
+
+<dialog id="dlg"><form id="pf">
+  <h2 id="dt">Add product</h2>
+  <label class="l">Name<input id="fname" required></label>
+  <div class="two">
+    <label class="l">Category<select id="fcat"></select></label>
+    <label class="l">Price (₹)<input id="fprice" type="number" min="1" step="1" required></label>
+    <label class="l">MRP (₹, optional)<input id="fmrp" type="number" min="0" step="1"></label>
+  </div>
+  <label class="l">Description<textarea id="fdesc" rows="3"></textarea></label>
+  <label class="l">Options (comma separated, e.g. 500 ml, 1 L)<input id="fopts"></label>
+  <div><b>Photos</b> <span class="mute">first photo is the main one; the second shows on hover</span>
+    <div class="pics" id="pics"></div>
+    <label class="file" style="display:inline-block;margin-top:8px">Add photos<input id="fimg" type="file" multiple accept="image/*" hidden></label>
+  </div>
+  <div><b>Colours</b> <span class="mute">optional. Add photos for a colour to swap the gallery when it’s picked</span>
+    <div id="cols"></div>
+    <button type="button" class="b g" id="addcol" style="margin-top:8px">Add colour</button>
+  </div>
+  <div class="foot"><button type="button" class="b g" id="cancel">Cancel</button><button class="b">Save product</button></div>
+</form></dialog>
+
+<script src="products.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DB=structuredClone(window.CATALOG||{});DB.categories=DB.categories||[];DB.products=DB.products||[];
+let dir=null,pending=new Map(),urls=new Map(),trash=[],draft=null,draftNew=[],didSave=false,dirty=false;
+const U=p=>urls.get(p)||p, rid=()=>Math.random().toString(36).slice(2,7);
+const catName=id=>DB.categories.find(c=>c.id==id)?.name||'';
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const allPaths=p=>[...(p.images||[]),...(p.colors||[]).flatMap(c=>c.images||[])];
+if(!('showDirectoryPicker' in window))$('#warn').hidden=false;
+function mark(){dirty=true;$('#save').disabled=false;$('#st').textContent='Unsaved changes'}
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+/* folder + saving */
+$('#conn').onclick=async()=>{
+  try{const d=await showDirectoryPicker({mode:'readwrite'});
+    try{await d.getFileHandle('index.html')}catch{$('#st').textContent='That folder has no index.html. Pick your site folder.';return}
+    dir=d;$('#st').textContent='Connected: '+d.name;$('#save').disabled=false}catch{}
+};
+async function put(path,blob){
+  if(!dir){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=path.split('/').pop();a.click();return}
+  const parts=path.split('/');let d=dir;
+  for(const p of parts.slice(0,-1))d=await d.getDirectoryHandle(p,{create:true});
+  const w=await (await d.getFileHandle(parts.at(-1),{create:true})).createWritable();await w.write(blob);await w.close();
+}
+async function rm(path){try{const parts=path.split('/');let d=dir;for(const p of parts.slice(0,-1))d=await d.getDirectoryHandle(p);await d.removeEntry(parts.at(-1))}catch{}}
+async function enc(file){
+  const b=await createImageBitmap(file),k=Math.min(1,1400/Math.max(b.width,b.height));
+  const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+}
+async function saveAll(){
+  try{
+    $('#st').textContent='Saving…';
+    for(const [path,file] of [...pending]){await put(path,await enc(file));pending.delete(path)}
+    if(dir)for(const t of trash.splice(0))await rm(t);
+    await put('products.js',new Blob(['window.CATALOG='+JSON.stringify(DB,null,1)+';'],{type:'text/javascript'}));
+    dirty=false;$('#st').textContent=dir?'Saved to your site folder':'Downloaded. Move the files into your site folder (images go in img/)';
+  }catch(e){$('#st').textContent='Save failed: '+e.message}
+}
+$('#save').onclick=saveAll;
+const maybeSave=()=>{if(dir)saveAll()};
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));
+  $('#prod').hidden=b.dataset.t!='prod';$('#cats').hidden=b.dataset.t!='cats';
+});
+
+/* product list */
+function thumb(p){const a=(p.images||[])[0]||(p.colors||[]).map(c=>(c.images||[])[0]).find(Boolean);return a?`<img src="${esc(U(a))}" alt="" loading="lazy">`:''}
+function renderList(){
+  const q=$('#s').value.toLowerCase(),l=DB.products.filter(p=>p.name.toLowerCase().includes(q));
+  $('#n').textContent='('+DB.products.length+')';
+  $('#list').innerHTML=l.length?l.map(p=>`<div class="row"><div class="tb">${thumb(p)}</div><b>${esc(p.name)}</b><span class="hm mute">${esc(catName(p.cat))}</span><span class="hm">${inr(p.price)}</span><span class="act"><button data-a="edit" data-id="${esc(p.id)}">Edit</button><button data-a="dup" data-id="${esc(p.id)}">Duplicate</button><button data-a="del" data-id="${esc(p.id)}">Delete</button></span></div>`).join(''):'<p class="mute pad">No products yet. Click “Add product”.</p>';
+}
+$('#s').oninput=renderList;
+$('#list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,p=DB.products.find(x=>x.id==id);
+  if(b.dataset.a=='edit')openForm(p);
+  if(b.dataset.a=='dup')openForm(p,true);
+  if(b.dataset.a=='del'&&confirm('Delete “'+p.name+'”?')){trash.push(...allPaths(p));DB.products=DB.products.filter(x=>x!=p);mark();renderList();renderCats();maybeSave()}
+});
+$('#add').onclick=()=>openForm();
+
+/* categories */
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cat';
+function renderCats(){
+  $('#clist').innerHTML=DB.categories.map((c,i)=>`<div class="crow2"><input value="${esc(c.name)}" data-i="${i}"><span class="mute">${DB.products.filter(p=>p.cat==c.id).length} products</span><button data-i="${i}">Delete</button></div>`).join('')||'<p class="mute pad">No categories yet.</p>';
+}
+$('#clist').addEventListener('change',e=>{if(e.target.matches('input')){DB.categories[+e.target.dataset.i].name=e.target.value.trim()||'Untitled';mark();renderList();maybeSave()}});
+$('#clist').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const c=DB.categories[+b.dataset.i];
+  if(DB.products.some(p=>p.cat==c.id))return alert('Move or delete the products in “'+c.name+'” first.');
+  DB.categories.splice(+b.dataset.i,1);mark();renderCats();maybeSave();
+});
+$('#addcat').onclick=()=>{
+  const n=$('#newcat').value.trim();if(!n)return;let id=slug(n);while(DB.categories.some(c=>c.id==id))id+='-'+rid().slice(0,2);
+  DB.categories.push({id,name:n});$('#newcat').value='';mark();renderCats();maybeSave();
+};
+
+/* product form */
+function openForm(o,dup){
+  draftNew=[];didSave=false;
+  draft=o?structuredClone(o):{name:'',cat:DB.categories[0]?.id||'',price:'',mrp:'',description:'',options:[],images:[],colors:[]};
+  if(!o||dup){draft.id='p'+Date.now().toString(36);if(dup){draft.name+=' copy';draft.images=[];draft.colors=(draft.colors||[]).map(c=>({...c,images:[]}))}}
+  draft.images=draft.images||[];draft.colors=(draft.colors||[]).map(c=>({...c,images:c.images||[]}));
+  if(!DB.categories.length)return alert('Add a category first (Categories tab).');
+  $('#dt').textContent=o&&!dup?'Edit product':'Add product';
+  $('#fcat').innerHTML=DB.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  $('#fname').value=draft.name;$('#fcat').value=draft.cat;$('#fprice').value=draft.price;$('#fmrp').value=draft.mrp||'';
+  $('#fdesc').value=draft.description||'';$('#fopts').value=(draft.options||[]).join(', ');
+  drawPics();drawCols();$('#dlg').showModal();
+}
+const arrOf=t=>t=='g'?draft.images:draft.colors[+t.slice(1)].images;
+const picsHTML=t=>arrOf(t).map((p,i)=>`<div class="pic"><img src="${esc(U(p))}" alt="" onerror="this.parentNode.remove()"><button type="button" data-a="rm" data-t="${t}" data-i="${i}" aria-label="Remove">×</button>${i?`<button type="button" class="st" data-a="first" data-t="${t}" data-i="${i}" aria-label="Make main">★</button>`:'<em>Main</em>'}</div>`).join('');
+function drawPics(){$('#pics').innerHTML=picsHTML('g');draft.colors.forEach((c,j)=>{const e=$('#cp'+j);if(e)e.innerHTML=picsHTML('c'+j)})}
+function drawCols(){
+  $('#cols').innerHTML=draft.colors.map((c,j)=>`<div class="crow"><input data-c="${j}" data-f="name" placeholder="Colour name (e.g. Sage)" value="${esc(c.name)}"><input type="color" data-c="${j}" data-f="hex" value="${esc(c.hex||'#c9b79c')}"><label class="file">Photos<input type="file" multiple accept="image/*" data-cf="${j}" hidden></label><button type="button" data-a="rmc" data-i="${j}">Remove</button><div class="pics" id="cp${j}">${picsHTML('c'+j)}</div></div>`).join('');
+}
+function addFiles(files,arr){
+  for(const f of files){const path=`img/${draft.id}-${rid()}.jpg`;pending.set(path,f);urls.set(path,URL.createObjectURL(f));draftNew.push(path);arr.push(path)}
+}
+$('#dlg').addEventListener('input',e=>{const t=e.target;if(t.dataset.f)draft.colors[+t.dataset.c][t.dataset.f]=t.value});
+$('#dlg').addEventListener('change',e=>{
+  const t=e.target;if(t.id=='fimg')addFiles(t.files,draft.images);
+  else if(t.dataset.cf!==undefined)addFiles(t.files,draft.colors[+t.dataset.cf].images);
+  else return;
+  t.value='';drawPics();
+});
+$('#dlg').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.i;
+  if(b.dataset.a=='rm')arrOf(b.dataset.t).splice(i,1);
+  if(b.dataset.a=='first'){const a=arrOf(b.dataset.t);a.unshift(a.splice(i,1)[0])}
+  if(b.dataset.a=='rmc'){draft.colors.splice(i,1);drawCols()}
+  drawPics();
+});
+$('#addcol').onclick=()=>{draft.colors.push({name:'',hex:'#c9b79c',images:[]});drawCols()};
+$('#cancel').onclick=()=>$('#dlg').close();
+$('#dlg').addEventListener('close',()=>{if(!didSave)draftNew.forEach(p=>pending.delete(p))});
+$('#pf').onsubmit=e=>{
+  e.preventDefault();
+  const colors=draft.colors.filter(c=>c.name.trim()).map(c=>({name:c.name.trim(),hex:c.hex||'#c9b79c',images:c.images}));
+  const p={id:draft.id,name:$('#fname').value.trim(),cat:$('#fcat').value,price:+$('#fprice').value,description:$('#fdesc').value.trim(),
+    options:$('#fopts').value.split(',').map(x=>x.trim()).filter(Boolean),images:draft.images,colors};
+  if(+$('#fmrp').value>p.price)p.mrp=+$('#fmrp').value;
+  const keep=new Set(allPaths(p));
+  draftNew.forEach(x=>{if(!keep.has(x))pending.delete(x)});
+  const old=DB.products.find(x=>x.id==p.id);
+  if(old){allPaths(old).forEach(x=>{if(!keep.has(x))trash.push(x)});DB.products[DB.products.indexOf(old)]=p}
+  else DB.products.unshift(p);
+  didSave=true;mark();renderList();renderCats();$('#dlg').close();maybeSave();
+};
+renderList();renderCats();
+</script>
+</body>
+</html>
