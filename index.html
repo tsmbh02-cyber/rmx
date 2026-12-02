@@ -55,7 +55,7 @@ header{
   border-bottom:1px solid var(--line);
   padding-top:env(safe-area-inset-top,0px);
 }
-.nav{display:flex;align-items:center;gap:16px;min-height:68px;padding:10px 0}
+.nav{display:flex;align-items:center;gap:16px;min-height:68px;padding-top:10px;padding-bottom:10px}
 .logo{font:700 23px "Bricolage Grotesque",sans-serif;letter-spacing:-.04em;text-decoration:none;color:inherit;flex-shrink:0}
 .logo i{color:var(--accent);font-style:normal}
 .search{flex:1;max-width:440px;margin:0 auto;position:relative}
@@ -77,16 +77,17 @@ header{
 
 @media(max-width:760px){
   .links{display:none}
-  .nav{flex-wrap:wrap;gap:10px;padding:10px 0 12px}
+  .nav{flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:12px}
   .logo{margin-right:auto}
   .search{order:3;flex:1 1 100%;max-width:none}
 }
 
 /* Hero */
-.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding:56px 0 44px}
-.eyebrow{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--surface);font-size:13px;font-weight:600;color:var(--mute);margin-bottom:16px}
-.hero h1{font-size:clamp(34px,5.6vw,68px);font-weight:600}
-.hero p{max-width:460px;color:var(--mute);font-size:17px;line-height:1.65;margin:18px 0 28px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding:56px 0 48px}
+.hero > div:first-child{display:flex;flex-direction:column;align-items:flex-start;padding:12px 0}
+.eyebrow{display:inline-block;padding:8px 16px;border-radius:999px;background:var(--surface);font-size:13px;font-weight:600;color:var(--mute);margin-bottom:20px;line-height:1.35}
+.hero h1{font-size:clamp(34px,5.6vw,68px);font-weight:600;margin-bottom:18px}
+.hero p{max-width:460px;color:var(--mute);font-size:17px;line-height:1.7;margin:0 0 32px}
 .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .tile{
@@ -107,19 +108,29 @@ header{
 @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}}
 
 @media(max-width:860px){
-  .hero{grid-template-columns:1fr;padding:28px 0 24px;gap:28px}
-  .hero h1{font-size:34px}
-  .hero p{font-size:16px;margin:14px 0 22px}
-  .hero .cta .btn{flex:1 1 auto}
+  .hero{grid-template-columns:1fr;padding:32px 0 28px;gap:32px}
+  .hero > div:first-child{padding:8px 4px}
+  .eyebrow{padding:8px 14px;margin-bottom:18px;font-size:13px}
+  .hero h1{font-size:34px;line-height:1.15;margin-bottom:16px;padding:2px 0}
+  .hero p{font-size:16px;line-height:1.7;margin:0 0 28px;padding:2px 0}
+  .hero .cta{gap:12px}
+  .hero .cta .btn{flex:1 1 auto;min-height:50px;padding:12px 20px}
   .tiles{grid-template-columns:repeat(3,1fr);gap:10px}
   .tile:nth-child(1){grid-column:span 1;grid-row:span 1}
   .tile:nth-child(1) svg{width:38%;height:38%}
   .tile:nth-child(1) span{font-size:12px}
   .tile:last-child:nth-child(6){grid-column:span 1;aspect-ratio:1}
+  .tiles{padding:0 6px}
+}
+@media(max-width:640px){
+  .tiles{gap:8px;padding:0 10px}
+  .tile{border-radius:16px;padding:6px;gap:6px}
+  .tile svg,.tile:nth-child(1) svg{width:32%;height:32%}
+  .tile span,.tile:nth-child(1) span{font-size:11px}
 }
 
 /* Sections & Improved Category Selection */
-section{padding:48px 0}
+section{padding:400px 0}
 @media(max-width:640px){section{padding:36px 0}}
 .sh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
 .sh h2{font-size:clamp(26px,4vw,42px);font-weight:600}
@@ -155,11 +166,14 @@ section{padding:48px 0}
 @media(max-width:700px){
   .cats-bar{
     flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
-    margin:0 -18px 20px;padding:2px 18px 6px;
-    scroll-snap-type:x proximity;
+    margin:0 -24px 20px;padding:2px 24px 6px;
+    scroll-snap-type:x proximity;scroll-padding-inline:24px;
   }
   .cats-bar::-webkit-scrollbar{display:none}
   .cat-chip{scroll-snap-align:start;flex-shrink:0}
+}
+@media(max-width:640px){
+  .cats-bar{margin:0 -18px 20px;padding:2px 18px 6px;scroll-padding-inline:18px}
 }
 
 /* Product Cards — Breathing Room & Clean Hierarchy */
@@ -182,15 +196,9 @@ section{padding:48px 0}
 }
 .media svg{width:40%;height:40%;stroke:var(--tint);filter:brightness(.8);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transition:opacity .4s,transform .45s ease}
-.media img.i1{opacity:0}
+.media img.i1,.media img.i-extra{opacity:0}
 .card:hover .media img.i1{opacity:1}
 .card:hover .media img.i0{transform:scale(1.04)}
-.img-count{
-  position:absolute;top:8px;right:8px;z-index:2;
-  padding:3px 8px;border-radius:999px;
-  background:color-mix(in srgb,var(--card) 90%,transparent);
-  backdrop-filter:blur(6px);font-size:11px;font-weight:600;color:var(--ink);
-}
 s{color:var(--mute);font-size:.86em;margin-left:4px;font-weight:400}
 
 .card-body{display:flex;flex-direction:column;gap:6px;padding:12px 4px 4px;flex:1}
@@ -523,7 +531,11 @@ function imgFb(el){
   el.remove();
   if(box&&!box.querySelector('svg')&&!box.classList.contains('lb-feature'))box.insertAdjacentHTML('afterbegin',svg(fallbackCat));
 }
-const media=(p,c)=>{const a=imgs(p,c);return a.length?a.slice(0,2).map((s,i)=>`<img class="i${i}" src="${esc(s)}" alt="${esc(p.name)}" loading="lazy" onerror="imgFb(this)">`).join(''):svg(p.cat)};
+const media=(p,c)=>{
+  const a=imgs(p,c);
+  if(!a.length)return svg(p.cat);
+  return a.map((s,i)=>`<img class="${i===0?'i0':i===1?'i1':'i-extra'}" src="${esc(s)}" alt="${esc(p.name)} photo ${i+1}" loading="lazy" onerror="imgFb(this)">`).join('');
+};
 const price=p=>usd(p.price)+(p.mrp>p.price?` <s>${usd(p.mrp)}</s>`:'');
 let cat='all',query='',sortBy='featured',cart=new Map(),pick={},PM='UPI',shown=24,lastFocus=null;
 
@@ -593,7 +605,6 @@ function render(){
     return `<article class="card" tabindex="0" role="button" aria-label="View ${esc(p.name)}" data-open="${esc(p.id)}" style="--i:${i%12}">
       <div class="media" data-cat="${esc(p.cat)}" style="--tint:${tint(p,c)}">
         ${media(p,c)}
-        ${a.length>1?`<span class="img-count">${a.length} photos</span>`:''}
       </div>
       <div class="card-body">
         <span class="card-cat">${esc(catName(p.cat))}</span>
@@ -610,9 +621,9 @@ $('#grid').addEventListener('click',e=>{
   if(s){
     e.stopPropagation();
     const p=byId(s.dataset.p),c=+s.dataset.j;pick[p.id]=c;
-    const card=s.closest('.card'),m=card.querySelector('.media'),a=imgs(p,c);
+    const card=s.closest('.card'),m=card.querySelector('.media');
     m.style.setProperty('--tint',tint(p,c));
-    m.innerHTML=media(p,c)+(a.length>1?`<span class="img-count">${a.length} photos</span>`:'');
+    m.innerHTML=media(p,c);
     card.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b==s));
     return;
   }
@@ -673,9 +684,9 @@ function drawPDP(){
     <div class="wrap">
       <div class="pdp-main">
         <div class="pdp-gal">
-          ${a.length>1?`<div class="pdp-thumbs">${a.map((u,j)=>`<button type="button" data-pi="${j}" aria-pressed="${j===activeIdx}" aria-label="Photo ${j+1}"><img src="${esc(u)}" alt="" onerror="imgFb(this)"></button>`).join('')}</div>`:'<div></div>'}
+          ${a.length>1?`<div class="pdp-thumbs" aria-label="Product photos">${a.map((u,j)=>`<button type="button" data-pi="${j}" aria-pressed="${j===activeIdx}" aria-label="Photo ${j+1} of ${a.length}"><img src="${esc(u)}" alt="${esc(p.name)} ${j+1}" onerror="imgFb(this)"></button>`).join('')}</div>`:'<div></div>'}
           <div class="pdp-stage ${zoom?'zoomed':''}" id="pdpStage" data-cat="${esc(p.cat)}" style="--tint:${tint(p,c)}" title="Click to toggle zoom">
-            ${a.length?`<img src="${esc(a[activeIdx])}" alt="${esc(p.name)}" onerror="imgFb(this)">`:svg(p.cat)}
+            ${a.length?`<img src="${esc(a[activeIdx])}" alt="${esc(p.name)} (${activeIdx+1} of ${a.length})" onerror="imgFb(this)">`:svg(p.cat)}
             ${a.length>1?`<button type="button" class="pdp-nav prev" id="pdpPrev" aria-label="Previous photo">‹</button><button type="button" class="pdp-nav next" id="pdpNext" aria-label="Next photo">›</button><span class="pdp-counter">${activeIdx+1} / ${a.length}</span>`:''}
           </div>
         </div>
@@ -706,7 +717,7 @@ function drawPDP(){
       ${related.length?`<div class="pdp-rel"><h2>More in ${esc(catName(p.cat))}</h2><div class="grid">${related.map(r=>{
         const rc=pick[r.id]??0,ra=imgs(r,rc);
         return `<article class="card" tabindex="0" role="button" data-rel="${esc(r.id)}">
-          <div class="media" data-cat="${esc(r.cat)}" style="--tint:${tint(r,rc)}">${media(r,rc)}${ra.length>1?`<span class="img-count">${ra.length} photos</span>`:''}</div>
+          <div class="media" data-cat="${esc(r.cat)}" style="--tint:${tint(r,rc)}">${media(r,rc)}</div>
           <div class="card-body">
             <span class="card-cat">${esc(catName(r.cat))}</span>
             <div class="card-title">${esc(r.name)}</div>
